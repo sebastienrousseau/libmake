@@ -14,6 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   stopped at the version guard and 0.2.7 never reached crates.io.
 - Dependencies: rlg 0.0.18 (#86) and noyalib 0.0.63 (#89, #91); the shared
   `rust-ci.yml` pipeline moves to pipelines 0.0.4 (#87).
+- Dependencies: rlg 0.0.23 (#95) and noyalib 0.0.64 (#93).
 - CI, documentation and release workflows default to a read-only
   `GITHUB_TOKEN`; only the jobs that push docs or create the draft
   release get `contents: write`. This closes seven CodeQL
