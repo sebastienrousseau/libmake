@@ -61,7 +61,7 @@ path = "examples/example.rs"
 # The dependencies of the package.
 clap = "4.5.4"
 csv = "1.3.0"
-dtt = "0.0.11"
+dtt = "0.0.15"
 log = {version="0.4.21", features = ["std"] }
 regex = "1.10.4"
 reqwest = { version = "0.13.4", features = ["blocking"] }
