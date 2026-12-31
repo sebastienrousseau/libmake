@@ -121,6 +121,15 @@ pub mod utilities;
 /// - Any other errors that may arise from operations performed within the function.
 ///
 pub fn run() -> Result<(), Box<dyn Error>> {
+    // `--help` and `--version` arrive as an error that belongs on the
+    // standard output. They need no log file, so they come first.
+    let matches = build();
+    if let Err(text) = &matches {
+        if !text.use_stderr() {
+            return Ok(text.print()?);
+        }
+    }
+
     let date = DateTime::new();
     // dtt 0.0.11 made the struct fields pub(crate); the public
     // accessor is format_rfc3339(), which is ISO 8601 compatible.
@@ -130,54 +139,42 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     let mut log_file = File::create("./libmake.log")?;
 
     // Generate ASCII art for the tool's CLI
-    let log = Log {
-        format: LogFormat::CLF,
-        ..Log::build(
-            LogLevel::INFO,
-            "ASCII art generation event started.",
-        )
-        .time(&iso)
-        .component("deps")
-    };
-    // Write the log to both the console and the file
+    let log = info(&iso, "deps", "ASCII art generation event started.");
     writeln!(log_file, "{}", log)?;
 
     // Printing the ASCII art to the console
     println!("{}", macro_ascii!("LibMake"));
 
-    let log = Log {
-        format: LogFormat::CLF,
-        ..Log::build(
-            LogLevel::INFO,
-            "ASCII art generation event completed.",
-        )
-        .time(&iso)
-        .component("deps")
-    };
-    // Write the log to both the console and the file
+    let log =
+        info(&iso, "deps", "ASCII art generation event completed.");
     writeln!(log_file, "{}", log)?;
 
-    // Build the command-line interface and process the arguments
-    let matches = build()?;
-    process_arguments(&matches)?;
+    // Process the arguments
+    process_arguments(&matches?)?;
 
     // Check the number of arguments, provide a welcome message if no arguments were passed
     // The old `macro_log!` emitted as a side effect; `Log::build` only
     // constructs, so this entry has to be emitted explicitly or it is
     // silently dropped.
-    Log {
-        format: LogFormat::CLF,
-        ..Log::build(
-            LogLevel::INFO,
-            "Welcome to LibMake! 👋\n\nLet's get started! Please, run `libmake --help` for more information.",
-        )
-        .time(&iso)
-        .component("cli")
-    }
+    info(
+        &iso,
+        "cli",
+        "Welcome to LibMake! 👋\n\nLet's get started! Please, run `libmake --help` for more information.",
+    )
     .log();
     eprintln!(
         "\n\nWelcome to LibMake! 👋\n\nLet's get started! Please, run `libmake --help` for more information.\n"
     );
 
     Ok(())
+}
+
+/// A log entry of `component` at the time `iso`.
+fn info(iso: &str, component: &str, message: &str) -> Log {
+    Log {
+        format: LogFormat::CLF,
+        ..Log::build(LogLevel::INFO, message)
+            .time(iso)
+            .component(component)
+    }
 }

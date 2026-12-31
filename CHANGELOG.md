@@ -7,6 +7,22 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [0.2.8] - 2026-11-22
 
+### Added
+
+- **Manual pages**: `man libmake`, `man libmake-manual` and
+  `man libmake-file`, written by `make man` from the definition of the
+  command line (`cli::command`). The new `Makefile` has `make install`
+  and `make uninstall` with `PREFIX` and `DESTDIR`, and `make
+  man-check`, which CI runs: it installs into an empty folder and fails
+  when a page is missing or `man` warns.
+- `libmake --version`.
+
+### Fixed
+
+- `libmake --help` prints to the standard output, ends with 0 and leaves
+  no `libmake.log` behind. It printed its text as an error and ended
+  with 1.
+
 ### Changed
 
 - The package version is 0.2.8. The v0.2.7 tag was cut while

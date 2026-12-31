@@ -142,4 +142,40 @@ mod tests {
             "unexpected stderr: {stderr}"
         );
     }
+
+    /// What `libmake` prints for `arg`, run in an empty folder; it must
+    /// end with 0, be silent on stderr and leave no file there.
+    fn stdout_of(args: &[&str]) -> String {
+        let dir = tempfile::tempdir().unwrap();
+        let output =
+            std::process::Command::new(env!("CARGO_BIN_EXE_libmake"))
+                .args(args)
+                .current_dir(dir.path())
+                .output()
+                .unwrap();
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        assert!(output.stderr.is_empty(), "{args:?}: {output:?}");
+        assert_eq!(dir.path().read_dir().unwrap().count(), 0);
+        String::from_utf8(output.stdout).unwrap()
+    }
+
+    #[test]
+    fn test_binary_help_goes_to_stdout() {
+        for (args, usage) in [
+            (vec!["--help"], "Usage: libmake [COMMAND]"),
+            (vec!["manual", "--help"], "Usage: libmake manual"),
+            (vec!["file", "--help"], "Usage: libmake file"),
+        ] {
+            let help = stdout_of(&args);
+            assert!(help.contains(usage), "{args:?}: {help}");
+        }
+    }
+
+    #[test]
+    fn test_binary_version_goes_to_stdout() {
+        assert_eq!(
+            stdout_of(&["--version"]),
+            format!("libmake {}\n", env!("CARGO_PKG_VERSION"))
+        );
+    }
 }

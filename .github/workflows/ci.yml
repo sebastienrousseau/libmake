@@ -55,6 +55,17 @@ jobs:
       - name: Run tests
         run: cargo test --all-features
 
+  # Installs into an empty folder and fails when libmake has no manual
+  # page there, or when man has a warning about one.
+  man:
+    name: Manual pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: make man-check
+
   cargo-audit:
     name: cargo-audit
     runs-on: ubuntu-latest
