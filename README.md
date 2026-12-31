@@ -99,6 +99,10 @@ You can then run the help command to see the available options:
 libmake --help
 ```
 
+`make install` in a clone installs `libmake` with its manual pages
+(`man libmake`); it takes `PREFIX` and `DESTDIR`. `cargo install` cannot
+install them.
+
 ### Requirements
 
 The minimum supported Rust toolchain version is currently Rust `1.89` or later (stable).

@@ -76,6 +76,7 @@ uuid = { version = "1.15", features = ["v4"] }
 [dev-dependencies]
 # The dev-dependencies of the package.
 assert_cmd = "2.0.14"
+clap_mangen = "0.3.4" # The manual pages (examples/gen_man.rs)
 criterion = "0.8.2"
 predicates = "3.1.0"
 tempfile = "3.10.1"

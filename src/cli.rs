@@ -23,30 +23,29 @@ pub fn build() -> Result<ArgMatches, Error> {
     build_from(std::env::args_os())
 }
 
-/// Constructs the command-line interface and parses `args`.
-///
-/// `args` follows the usual convention: the first element is the
-/// program name and is ignored for matching purposes.
-///
-/// # Examples
-///
-/// ```
-/// use libmake::cli;
-///
-/// // Deterministic: does not inherit the caller's arguments.
-/// let matches = cli::build_from(["libmake"]).expect("CLI parsing failed");
-/// assert!(matches.subcommand_name().is_none());
-/// ```
-///
-/// # Errors
-///
-/// Returns an error if the supplied arguments fail to parse.
-pub fn build_from<I, T>(args: I) -> Result<ArgMatches, Error>
-where
-    I: IntoIterator<Item = T>,
-    T: Into<std::ffi::OsString> + Clone,
-{
-    let manual_args = vec![
+/// The definition of the command line, which the parser, `--help` and the
+/// manual pages (`examples/gen_man.rs`) share.
+pub fn command() -> Command {
+    Command::new("libmake")
+        .version(env!("CARGO_PKG_VERSION"))
+        .author("Sebastien Rousseau")
+        .about("A Rust library generator that helps create high-quality Rust libraries quickly and easily.")
+        .after_help("By default, if no arguments are passed in, the CLI will throw an error. To see a list of available actions, run `--help`.")
+        .subcommand(
+            Command::new("manual")
+                .about("Set library information manually")
+                .args(manual_args()),
+        )
+        .subcommand(
+            Command::new("file")
+                .about("Set library information from a file")
+                .args(file_args()),
+        )
+}
+
+/// The options of `libmake manual`.
+fn manual_args() -> Vec<Arg> {
+    [
             create_arg_info("author", Some("Me"), "Sets the author of the library", 'a', "author", "AUTHOR"),
             create_arg_info("build", Some("build.rs"), "Sets the build script that is used to perform additional build-time operations.", 'b', "build", "BUILD"),
             create_arg_info("categories", Some("['category 1', 'category 2']"), "Sets the categories of the library", 'c', "categories", "CATEGORIES"),
@@ -64,9 +63,15 @@ where
             create_arg_info("rustversion", Some("1.89"), "Sets the Rust version of the library", 'r', "rustversion", "RUSTVERSION"),
             create_arg_info("version", Some("0.2.6"), "Sets the version of the library", 'v', "version", "VERSION"),
             create_arg_info("website", Some("https://test.com"), "Sets the website of the library author", 'w', "website", "WEBSITE"),
-        ];
+        ]
+    .into_iter()
+    .map(create_arg)
+    .collect()
+}
 
-    let file_args = vec![
+/// The options of `libmake file`.
+fn file_args() -> Vec<Arg> {
+    [
         create_arg_info(
             "csv",
             Some(""),
@@ -107,27 +112,36 @@ where
             "toml",
             "TOML",
         ),
-    ];
+    ]
+    .into_iter()
+    .map(create_arg)
+    .collect()
+}
 
-    let command = Command::new("My Library")
-        .author("Sebastien Rousseau")
-        .about("A Rust library generator that helps create high-quality Rust libraries quickly and easily.")
-        .after_help("By default, if no arguments are passed in, the CLI will throw an error. To see a list of available actions, run `--help`.")
-        .subcommand(
-            Command::new("manual")
-                .about("Set library information manually")
-                .args(manual_args.into_iter().map(create_arg).collect::<Vec<Arg>>()),
-        )
-        .subcommand(
-            Command::new("file")
-                .about("Set library information from a file")
-                .args(file_args.into_iter().map(create_arg).collect::<Vec<Arg>>()),
-        );
-
-    // Assuming validate_args is a custom function that you have implemented
-    let matches = command.clone().try_get_matches_from(args)?;
-
-    Ok(matches)
+/// Constructs the command-line interface and parses `args`.
+///
+/// `args` follows the usual convention: the first element is the
+/// program name and is ignored for matching purposes.
+///
+/// # Examples
+///
+/// ```
+/// use libmake::cli;
+///
+/// // Deterministic: does not inherit the caller's arguments.
+/// let matches = cli::build_from(["libmake"]).expect("CLI parsing failed");
+/// assert!(matches.subcommand_name().is_none());
+/// ```
+///
+/// # Errors
+///
+/// Returns an error if the supplied arguments fail to parse.
+pub fn build_from<I, T>(args: I) -> Result<ArgMatches, Error>
+where
+    I: IntoIterator<Item = T>,
+    T: Into<std::ffi::OsString> + Clone,
+{
+    command().try_get_matches_from(args)
 }
 
 /// Helper function to create a command-line argument.
